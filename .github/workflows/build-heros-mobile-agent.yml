@@ -32,10 +32,10 @@ jobs:
         run: |
           base64 --decode heros-source.zip.b64 > heros-source.zip
           unzip -q heros-source.zip -d source
-          test -f source/HerOS-Mobile-Agent-0.2.1/android/app/src/main/AndroidManifest.xml
+          test -f source/android/app/src/main/AndroidManifest.xml
 
       - name: Prepare compatible Gradle project
-        working-directory: source/HerOS-Mobile-Agent-0.2.1/android
+        working-directory: source/android
         run: |
           sed -i "/buildToolsVersion '36.1.0'/d" app/build.gradle
           curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
@@ -44,11 +44,11 @@ jobs:
           chmod +x gradlew
 
       - name: Build debug APK
-        working-directory: source/HerOS-Mobile-Agent-0.2.1/android
+        working-directory: source/android
         run: ./gradlew --no-daemon --stacktrace clean assembleDebug
 
       - name: Verify APK
-        working-directory: source/HerOS-Mobile-Agent-0.2.1/android
+        working-directory: source/android
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
@@ -59,6 +59,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: HerOS-Mobile-Agent-0.2.1-debug
-          path: source/HerOS-Mobile-Agent-0.2.1/android/app/build/outputs/apk/debug/app-debug.apk
+          path: source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
